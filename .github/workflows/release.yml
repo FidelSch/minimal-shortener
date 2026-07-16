@@ -48,6 +48,7 @@ jobs:
         with:
           images: ${{ secrets.DOCKERHUB_USERNAME }}/url-shortener
           tags: |
+            type=ref,event=tag
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
