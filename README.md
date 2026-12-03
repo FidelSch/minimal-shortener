@@ -132,6 +132,19 @@ Ejecuta los tests con:
 pytest
 ```
 
+## Release y despliegue
+
+Al pushear un tag `vX.Y.Z`, el workflow `release.yml`:
+
+1. Ejecuta los tests.
+2. Construye la imagen y la publica en Docker Hub con el tag `X.Y.Z` (además de `latest`).
+3. Crea el release en GitHub.
+4. Llama al deploy hook de Render indicando la imagen `X.Y.Z` mediante el parámetro `imgURL`.
+
+Secrets necesarios en GitHub Actions: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` y `RENDER_DEPLOY_HOOK_URL`.
+
+La imagen configurada en el servicio de Render debe ser `docker.io/<DOCKERHUB_USERNAME>/url-shortener`: el hook solo permite cambiar el tag.
+
 ## Buenas prácticas
 
 - Usa `docker-compose up --build` en entornos de desarrollo.

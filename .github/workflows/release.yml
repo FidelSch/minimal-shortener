@@ -81,6 +81,16 @@ jobs:
     runs-on: ubuntu-latest
     needs: github-release
     steps:
-      - name: Trigger Render deploy hook
+      - name: Trigger Render deploy hook with the released image version
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
-          curl --fail -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+          # El tag de git es vX.Y.Z y la imagen publicada en Docker Hub es X.Y.Z
+          VERSION="${GITHUB_REF_NAME#v}"
+          IMAGE="docker.io/${DOCKERHUB_USERNAME}/url-shortener:${VERSION}"
+          echo "Desplegando la version ${VERSION}"
+          # --url-query agrega imgURL a la URL del hook ya codificado
+          curl --fail --silent --show-error -X POST \
+            --url-query "imgURL=${IMAGE}" \
+            "${RENDER_DEPLOY_HOOK_URL}"
